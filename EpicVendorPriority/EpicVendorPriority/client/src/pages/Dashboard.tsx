@@ -153,19 +153,6 @@ const generateMockCarriers = (): CarrierData[] => {
 
 const mockCarriers = generateMockCarriers();
 
-// todo: remove mock functionality
-const priorityCarriers = [
-  { id: "1", name: "Rhenus", deliveries: 4545 },
-  { id: "2", name: "DHL", deliveries: 2496 },
-  { id: "3", name: "Dachser", deliveries: 2245 },
-  { id: "4", name: "Alblas", deliveries: 1834 },
-  { id: "5", name: "Weilke", deliveries: 1734 },
-  { id: "6", name: "Wackler", deliveries: 1349 },
-  { id: "7", name: "Gunes", deliveries: 1323 },
-  { id: "8", name: "Salvat", deliveries: 1244 },
-  { id: "9", name: "Fercam", deliveries: 1212 }
-];
-
 export default function Dashboard() {
   const { toast } = useToast();
   const [carriers, setCarriers] = useState<CarrierData[]>(mockCarriers);
@@ -191,7 +178,7 @@ export default function Dashboard() {
     const avgFeedbackRate = carriers.reduce((sum, c) => sum + c.feedbackRate, 0) / carriers.length;
     const tierACount = carriers.filter(c => c.tier === "A").length;
     const atRiskCount = carriers.filter(c => c.compliance === "At Risk" || c.compliance === "Non-Compliant").length;
-    
+
     return {
       totalCarriers: carriers.length,
       totalVolume,
@@ -200,6 +187,17 @@ export default function Dashboard() {
       tierACount,
       atRiskCount
     };
+  }, [carriers]);
+
+  const priorityCarriers = useMemo(() => {
+    return carriers
+      .filter(c => c.tier === "A")
+      .sort((a, b) => b.volume - a.volume)
+      .map(c => ({
+        id: c.id,
+        name: c.name,
+        deliveries: c.volume
+      }));
   }, [carriers]);
 
   const handleAddCarrier = (carrierData: any) => {
